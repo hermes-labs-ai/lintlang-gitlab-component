@@ -1,0 +1,64 @@
+stages: [test, verify, release]
+
+include:
+  - component: $CI_SERVER_FQDN/$CI_PROJECT_PATH/code-quality@$CI_COMMIT_SHA
+    inputs:
+      path: tests/fixtures/clean.yaml
+      fail-on: review
+      job-name: consumer-clean
+  - component: $CI_SERVER_FQDN/$CI_PROJECT_PATH/code-quality@$CI_COMMIT_SHA
+    inputs:
+      path: tests/fixtures/bad.yaml
+      fail-on: none
+      job-name: consumer-bad
+
+# The upstream component intentionally targets MR/default-branch consumers.
+# Override only the self-tests so the same exact component is tested on tags.
+consumer-clean:
+  rules:
+    - when: always
+  after_script:
+    - mkdir -p reports/clean
+    - cp gl-code-quality-report.json lintlang-full.json reports/clean/
+  artifacts:
+    paths: [reports/clean/]
+
+consumer-bad:
+  rules:
+    - when: always
+  after_script:
+    - mkdir -p reports/bad
+    - cp gl-code-quality-report.json lintlang-full.json reports/bad/
+  artifacts:
+    paths: [reports/bad/]
+
+source-check:
+  stage: test
+  image: python:3.11-slim
+  script:
+    - python tests/verify_source.py
+
+verify-artifacts:
+  stage: verify
+  image: python:3.11-slim
+  needs:
+    - job: consumer-clean
+      artifacts: true
+    - job: consumer-bad
+      artifacts: true
+  script:
+    - python tests/verify_artifacts.py
+
+create-release:
+  stage: release
+  image:
+    name: registry.gitlab.com/gitlab-org/cli:v1.136.0@sha256:5f2a8fccde6d299e973e8f1a9b6f190aefdb174070a4f25b1b5b9c309926adb3
+    entrypoint: [""]
+  needs: [source-check, verify-artifacts]
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^[0-9]+\.[0-9]+\.[0-9]+$/'
+  script:
+    - echo "Creating component release $CI_COMMIT_TAG"
+  release:
+    tag_name: $CI_COMMIT_TAG
+    description: "LintLang code-quality component $CI_COMMIT_TAG. Scanner default 0.9.0; public upstream provenance is recorded in SOURCE."
