@@ -37,6 +37,8 @@ source-check:
   image: python:3.11-slim
   script:
     - python tests/verify_source.py
+    - python -m pip install --disable-pip-version-check lintlang==0.10.0
+    - python tests/verify_advisory.py
 
 verify-artifacts:
   stage: verify
@@ -61,4 +63,4 @@ create-release:
     - echo "Creating component release $CI_COMMIT_TAG"
   release:
     tag_name: $CI_COMMIT_TAG
-    description: "LintLang code-quality component $CI_COMMIT_TAG. Scanner default 0.9.0; public upstream provenance is recorded in SOURCE."
+    description: "LintLang code-quality component $CI_COMMIT_TAG. Scanner 0.10.0 makes advisory jobs fail on mixed valid and malformed inputs. See SOURCE for provenance."
