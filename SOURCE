@@ -1,12 +1,12 @@
 {
   "repository": "https://github.com/hermes-labs-ai/lintlang",
-  "commit": "03aff0af993c431eb8cfcccf37abf82f6120992c",
-  "component_version": "1.0.0",
-  "default_lintlang_version": "0.9.0",
+  "commit": "cdc8a88c1fb212a5384728ab0a2f5e4ca74107c9",
+  "component_version": "1.0.1",
+  "default_lintlang_version": "0.10.0",
   "files": {
     "templates/code-quality.yml": {
       "upstream_path": "templates/code-quality.yml",
-      "sha256": "c555c814dbe15507f45f7754ea797fc53ebcc2e26d41c8add7ba61ad622dcd86"
+      "sha256": "09760340d5c18f76bbcd45abd367cbeddd1261843cba5c5ea097249ea3549770"
     },
     "LICENSE": {
       "upstream_path": "LICENSE",
