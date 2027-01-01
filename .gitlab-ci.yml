@@ -39,6 +39,8 @@ source-check:
     - python tests/verify_source.py
     - python -m pip install --disable-pip-version-check lintlang==0.10.0
     - python tests/verify_advisory.py
+    - python -m pip install --disable-pip-version-check lintlang==1.0.1
+    - python tests/verify_quickstart.py
 
 verify-artifacts:
   stage: verify
